@@ -1,6 +1,15 @@
 name: Native CLI
 
 on:
+  # Catch native build failures on main instead of during a release
+  push:
+    branches:
+      - main
+    paths:
+      - "**/src/**"
+      - "**/pom.xml"
+      - ".mvn/**"
+      - ".github/workflows/native.yml"
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -11,6 +20,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: native-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   native:
